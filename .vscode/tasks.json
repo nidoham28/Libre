@@ -1,0 +1,74 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Android",
+      "type": "shell",
+      "command": "./kotlin",
+      "windows": {
+        "command": ".\\kotlin.bat"
+      },
+      "args": [
+        "build",
+        "-m",
+        "androidApp"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Desktop",
+      "type": "shell",
+      "command": "./kotlin",
+      "windows": {
+        "command": ".\\kotlin.bat"
+      },
+      "args": [
+        "build",
+        "-m",
+        "desktopApp"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Open Desktop App",
+      "type": "shell",
+      "command": "./kotlin",
+      "windows": {
+        "command": ".\\kotlin.bat"
+      },
+      "args": [
+        "run",
+        "-m",
+        "desktopApp"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Android and Desktop, then Open App",
+      "dependsOn": [
+        "Build Android",
+        "Build Desktop",
+        "Open Desktop App"
+      ],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
