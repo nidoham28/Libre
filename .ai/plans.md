@@ -257,6 +257,76 @@ Add a minimal MainScreen and navigate to it after successful sign-in or immediat
 ## Risks
 - Confirmation-required signup does not have an authenticated session; navigating to Main would falsely imply the user is signed in.
 
+# Plan: Responsive Main Navigation
+
+## Research
+- Question: How should MainScreen expose Home, Subscriber, Dashboard, and Library on mobile and desktop?
+- Sources:
+  - [Android Developers: Material 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3)
+  - [Compose Multiplatform Material Icons Extended 1.7.3 metadata](https://repo1.maven.org/maven2/org/jetbrains/compose/material/material-icons-extended/1.7.3/material-icons-extended-1.7.3.pom)
+- Findings relevant to this repository:
+  - Material 3 provides `NavigationBar` and `NavigationBarItem` for a mobile bottom bar.
+  - Compose Multiplatform's `material-icons-extended` dependency is available at 1.7.3; the project uses Compose 1.13.0, so direct icon dependency resolution should remain compatible.
+  - `BoxWithConstraints` can switch the layout at a width breakpoint without platform-specific code.
+
+## Goal
+Add responsive MainScreen navigation with a mobile bottom bar and desktop left/top navigation.
+
+## Scope
+- In scope: four destination labels/icons, responsive layout, and selected destination content.
+- Out of scope: real subscriber/dashboard/library data and backend features.
+
+## Files likely affected
+- `libs.versions.toml`
+- `shared/module.yaml`
+- `shared/src/features/main/screen/MainScreen.kt`
+
+## Implementation steps
+1. Add Compose Material Icons Extended dependency.
+2. Add mobile bottom navigation and desktop left/top navigation.
+3. Keep selected destination state and render themed placeholder content.
+
+## Validation
+- [x] Run `.\kotlin.bat build -m shared`.
+- [x] Run `.\kotlin.bat build -m desktopApp`.
+
+## Risks
+- Real feature content is not implemented; placeholders clearly represent destination selection only.
+
+# Plan: Restore Authenticated Startup Route
+
+## Research
+- Question: How should splash decide between Main and Login without a transient unauthenticated result?
+- Sources:
+  - [Supabase Kotlin: Listen to auth events](https://supabase.com/docs/reference/kotlin/auth-onauthstatechange)
+  - [Supabase Kotlin: Initialization](https://supabase.com/docs/reference/kotlin/initializing)
+- Findings relevant to this repository:
+  - Supabase Auth exposes `sessionStatus`, which starts with `Initializing` while stored session state is loaded.
+  - `isLoggedIn` should wait for the first status other than `Initializing`, then accept only `SessionStatus.Authenticated`.
+  - Splash currently calls `onFinished` after a fixed delay; the navigation callback can await the session check before replacing Splash.
+
+## Goal
+Open Main for a restored authenticated session and Login otherwise after splash completes.
+
+## Scope
+- In scope: shared auth-session helper and splash completion routing.
+- Out of scope: server-side session validation or platform deep-link recovery.
+
+## Files likely affected
+- `shared/src/services/SupabaseAuthService.kt`
+- `shared/src/ui/navigation/AppScaffold.kt`
+
+## Implementation steps
+1. Add `isLoggedIn()` that waits through `SessionStatus.Initializing`.
+2. After splash finishes, await `isLoggedIn()` and replace Splash with Main or Login.
+
+## Validation
+- [x] Run `.\kotlin.bat build -m shared`.
+- [x] Run `.\kotlin.bat build -m desktopApp`.
+
+## Risks
+- Stored session refresh failure is treated as not logged in and routes to Login.
+
 ## Planning rules
 
 - Complete online research before drafting the execution plan or changing implementation files.

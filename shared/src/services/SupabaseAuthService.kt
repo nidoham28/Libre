@@ -2,7 +2,9 @@ package com.nidoham.libre.services
 
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 
 sealed interface RegisterResult {
     data object SignedIn : RegisterResult
@@ -10,6 +12,10 @@ sealed interface RegisterResult {
 }
 
 class SupabaseAuthService {
+    suspend fun isLoggedIn(): Boolean =
+        SupabaseService.client.auth.sessionStatus
+            .first { it != SessionStatus.Initializing } is SessionStatus.Authenticated
+
     suspend fun login(email: String, password: String): Result<Unit> =
         execute {
             SupabaseService.client.auth.signInWith(Email) {
